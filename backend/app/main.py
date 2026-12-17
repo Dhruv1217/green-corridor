@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
 
 from . import sumo_bridge
 from .auth import require_role
@@ -17,7 +18,9 @@ from .sample_data import JUNCTIONS
 @asynccontextmanager
 async def lifespan(_app):
     sumo_bridge.connect()
+    watchdog = asyncio.create_task(_watchdog())
     yield
+    watchdog.cancel()
 
 
 app = FastAPI(title="Green Corridor Backend", lifespan=lifespan)
@@ -90,9 +93,25 @@ def _get_trip(trip_id: str) -> dict:
 async def _apply_changes(trip_id: str, changes: list[tuple[str, str]]) -> None:
     tls = {j["id"]: j["sumo_tls_id"] for j in JUNCTIONS}
     for jid, state in changes:
-        junction_state[jid] = "clearing" if state == "clearing" else "normal"
+        # Trips share the signals: one stays green until no trip needs it any more.
+        needed = any(c.id == jid and c.state == "clearing" for t in trips.values() for c in t["corridor"].junctions)
+        if needed != (state == "clearing"):
+            continue
+        junction_state[jid] = "clearing" if needed else "normal"
         sumo_bridge.apply(tls[jid], state)
         await hub.broadcast({"type": "signal", "trip_id": trip_id, "junction_id": jid, "state": state, "ts": time.time()})
+
+
+async def _release_expired(now: float) -> None:
+    for t in list(trips.values()):
+        await _apply_changes(t["trip_id"], t["corridor"].release_expired(now))
+
+
+async def _watchdog() -> None:
+    """Enforce MAX_HOLD_SECONDS even when an ambulance stops sending GPS."""
+    while True:
+        await asyncio.sleep(1)
+        await _release_expired(time.time())
 
 
 async def _finish(t: dict, status: str) -> None:
@@ -118,6 +137,11 @@ async def _handle_location(t: dict, lat: float, lng: float, speed: float | None)
 
 
 # ---------- endpoints ----------
+@app.get("/", include_in_schema=False)
+def home():
+    return RedirectResponse("/docs")
+
+
 @app.get("/health")
 def health():
     return {"ok": True, "trips": len(trips)}
@@ -178,7 +202,7 @@ async def cancel_trip(trip_id: str, role: str = Depends(CONTROL)):
 async def post_location(trip_id: str, body: LocationUpdate, role: str = Depends(DRIVER)):
     t = _get_trip(trip_id)
     await _handle_location(t, body.lat, body.lng, body.speed_mps)
-    return {"ok": True, "status": t["status"]}
+    return {"ok": True, "status": t["status"], "on_route": t["corridor"].on_route}
 
 
 @app.post("/trips/{trip_id}/simulate")

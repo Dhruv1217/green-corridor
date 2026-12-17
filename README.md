@@ -30,9 +30,9 @@ Open `http://localhost:8000/docs` to try every endpoint.
 On the hackathon Wi-Fi, teammates use `http://<your-laptop-ip>:8000`.
 
 Quick demo without any frontend (in `/docs` or with curl):
-1. `POST /trips` with header `X-Role: driver` and body `{"ambulance_id": "AMB-01", "patient_type": "trauma", "origin": {"lat": 26.92, "lng": 75.78}}`
+1. `POST /trips` with header `X-Role: driver` and body `{"ambulance_id": "AMB-01", "patient_type": "trauma", "origin": {"lat": 26.9449, "lng": 75.7379}}`
 2. `POST /trips/{trip_id}/approve` with `X-Role: control_room`
-3. `POST /trips/{trip_id}/simulate?speed_mps=12&time_scale=5`
+3. `POST /trips/{trip_id}/simulate?speed_mps=12&time_scale=10`
 4. `GET /junctions`: junctions switch to `clearing` one by one, then back to `normal`
 
 ## Team Git workflow (24-hour version)

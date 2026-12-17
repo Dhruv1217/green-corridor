@@ -30,6 +30,7 @@ class Corridor:
     last_index: int = 0
     position_m: float = 0.0
     speed_mps: float = config.DEFAULT_SPEED_MPS
+    on_route: bool = True      # False while the last GPS point was too far from the route
 
     @classmethod
     def build(cls, route: list[LatLng], all_junctions: list[dict]) -> "Corridor":
@@ -55,16 +56,35 @@ class Corridor:
     def eta_s(self) -> float:
         return self.remaining_m / self.speed_mps
 
-    def _snap(self, p: LatLng) -> float:
-        """Distance along the route, searching near the last position so GPS noise can't jump backwards far."""
+    def _snap(self, p: LatLng) -> bool:
+        """Move to the route point nearest p, searching near the last position so GPS noise can't jump
+        backwards far. Returns False, without moving, if p is too far from the route."""
         start = max(0, self.last_index - 20)
-        i, _ = nearest_index(self.route[start:], p)
+        i, d = nearest_index(self.route[start:], p)
+        if d > config.OFF_ROUTE_M:
+            return False
         self.last_index = start + i
-        return self.cum[self.last_index]
+        self.position_m = self.cum[self.last_index]
+        return True
+
+    @staticmethod
+    def _held_too_long(j: CorridorJunction, now: float) -> bool:
+        return j.green_since is not None and now - j.green_since > config.MAX_HOLD_SECONDS
+
+    def release_expired(self, now: float) -> list[tuple[str, str]]:
+        """Fail-safe that needs no GPS reading: release greens held past MAX_HOLD_SECONDS."""
+        changes = []
+        for j in self.junctions:
+            if j.state == "clearing" and self._held_too_long(j, now):
+                j.state = "released"
+                changes.append((j.id, j.state))
+        return changes
 
     def update(self, p: LatLng, speed_mps: float | None, now: float) -> list[tuple[str, str]]:
         """Feed one GPS reading. Returns the signal changes [(junction_id, new_state), ...]."""
-        self.position_m = self._snap(p)
+        self.on_route = self._snap(p)
+        if not self.on_route:
+            return self.release_expired(now)
         if speed_mps and speed_mps > 0.5:
             self.speed_mps = speed_mps
         changes: list[tuple[str, str]] = []
@@ -82,8 +102,7 @@ class Corridor:
                     changes.append((j.id, j.state))
             elif j.state == "clearing":
                 j.pass_count = j.pass_count + 1 if ahead_m < -config.PASS_MARGIN_M else 0
-                held_too_long = now - (j.green_since or now) > config.MAX_HOLD_SECONDS
-                if j.pass_count >= config.PASS_CONFIRM_READINGS or held_too_long:
+                if j.pass_count >= config.PASS_CONFIRM_READINGS or self._held_too_long(j, now):
                     j.state = "released"
                     changes.append((j.id, j.state))
         return changes
