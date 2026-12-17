@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
 
 from . import sumo_bridge
 from .auth import require_role
@@ -118,6 +119,11 @@ async def _handle_location(t: dict, lat: float, lng: float, speed: float | None)
 
 
 # ---------- endpoints ----------
+@app.get("/", include_in_schema=False)
+def home():
+    return RedirectResponse("/docs")
+
+
 @app.get("/health")
 def health():
     return {"ok": True, "trips": len(trips)}

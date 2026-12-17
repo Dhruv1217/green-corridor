@@ -1,32 +1,32 @@
-"""Sample junctions and a fixed demo route.
+"""Demo junctions, route and hospital (Jaipur).
 
-PLACEHOLDER COORDINATES: these points are only roughly inside Jaipur so the map
-shows something on day one. Replace them with real signalised junctions
-(pick them on Google Maps or OpenStreetMap) and keep the same fields.
+Signal and hospital coordinates were picked by hand on Google Maps.
+The ambulance start is a PLACEHOLDER about 900 m before Signal 1: replace it with a real one.
+The route joins the points with straight lines; add the bends of the road to
+DEMO_ROUTE to make the ambulance follow the streets on the map.
 `sumo_tls_id` must match the traffic-light id in person 1's SUMO network.
 """
 
 JUNCTIONS = [
-    {"id": "J1", "name": "Junction 1 (sample)", "lat": 26.9200, "lng": 75.7900, "sumo_tls_id": "J1"},
-    {"id": "J2", "name": "Junction 2 (sample)", "lat": 26.9200, "lng": 75.8000, "sumo_tls_id": "J2"},
-    {"id": "J3", "name": "Junction 3 (sample)", "lat": 26.9150, "lng": 75.8050, "sumo_tls_id": "J3"},
-    {"id": "J4", "name": "Junction 4 (sample)", "lat": 26.9100, "lng": 75.8100, "sumo_tls_id": "J4"},
-    {"id": "J5", "name": "Junction 5 (sample)", "lat": 26.9050, "lng": 75.8100, "sumo_tls_id": "J5"},
-    {"id": "J6", "name": "Junction 6 (off route, sample)", "lat": 26.9300, "lng": 75.8200, "sumo_tls_id": "J6"},
+    {"id": "J1", "name": "Traffic Signal 1", "lat": 26.943823, "lng": 75.746950, "sumo_tls_id": "J1"},
+    {"id": "J2", "name": "Traffic Signal 2", "lat": 26.940060, "lng": 75.777561, "sumo_tls_id": "J2"},
+    {"id": "J3", "name": "Traffic Signal 3", "lat": 26.939102, "lng": 75.786208, "sumo_tls_id": "J3"},
+    {"id": "J4", "name": "Traffic Signal 4", "lat": 26.919411, "lng": 75.797064, "sumo_tls_id": "J4"},
+    {"id": "J5", "name": "Traffic Signal 5", "lat": 26.916640, "lng": 75.817249, "sumo_tls_id": "J5"},
 ]
 
 # Fixed route used when there is no Google API key, or for the offline demo.
 DEMO_ROUTE = [
-    (26.9200, 75.7800),  # ambulance start
-    (26.9200, 75.7900),  # J1
-    (26.9200, 75.8000),  # J2
-    (26.9150, 75.8050),  # J3
-    (26.9100, 75.8100),  # J4
-    (26.9050, 75.8100),  # J5
-    (26.9000, 75.8100),  # hospital (sample)
+    (26.944900, 75.737900),  # ambulance start (placeholder)
+    (26.943823, 75.746950),  # J1
+    (26.940060, 75.777561),  # J2
+    (26.939102, 75.786208),  # J3
+    (26.919411, 75.797064),  # J4
+    (26.916640, 75.817249),  # J5
+    (26.905668, 75.814878),  # hospital
 ]
 
 HOSPITALS = [
-    {"id": "H1", "name": "Hospital (sample)", "lat": 26.9000, "lng": 75.8100,
+    {"id": "H1", "name": "Hospital", "lat": 26.905668, "lng": 75.814878,
      "handles": ["trauma", "cardiac", "other"]},
 ]

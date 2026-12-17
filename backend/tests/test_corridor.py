@@ -7,7 +7,8 @@ from app.sample_data import DEMO_ROUTE, JUNCTIONS
 
 
 def test_matches_only_junctions_on_route():
-    c = Corridor.build(DEMO_ROUTE, JUNCTIONS)
+    off_route = {"id": "J6", "lat": 26.9300, "lng": 75.8200}
+    c = Corridor.build(DEMO_ROUTE, JUNCTIONS + [off_route])
     assert c.junction_ids == ["J1", "J2", "J3", "J4", "J5"]  # J6 is off the route
 
 
@@ -41,14 +42,14 @@ def test_api_roles_and_trip_flow():
     client = TestClient(app)
     driver, control = {"X-Role": "driver"}, {"X-Role": "control_room"}
     r = client.post("/trips", json={"ambulance_id": "RJ14-AMB-01", "patient_type": "cardiac",
-                                    "origin": {"lat": 26.92, "lng": 75.78}}, headers=driver)
+                                    "origin": {"lat": 26.9449, "lng": 75.7379}}, headers=driver)
     assert r.status_code == 200
     trip = r.json()
     assert trip["status"] == "pending" and trip["hospital_id"] == "H1"
     # a driver cannot approve
     assert client.post(f"/trips/{trip['trip_id']}/approve", headers=driver).status_code == 403
     assert client.post(f"/trips/{trip['trip_id']}/approve", headers=control).json()["status"] == "active"
-    r = client.post(f"/trips/{trip['trip_id']}/location", json={"lat": 26.92, "lng": 75.788, "speed_mps": 10},
+    r = client.post(f"/trips/{trip['trip_id']}/location", json={"lat": 26.9440, "lng": 75.7455, "speed_mps": 10},
                     headers=driver)
     assert r.json()["ok"]
     js = {j["id"]: j["state"] for j in client.get("/junctions", headers=control).json()}
