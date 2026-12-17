@@ -48,7 +48,7 @@ With `AUTH_MODE=firebase`, send `Authorization: Bearer <Firebase ID token>` inst
 | POST | `/trips` | driver | `{"ambulance_id", "patient_type", "origin": {"lat","lng"}, "destination"?: {...}, "auto_start"?: false}`. No destination = nearest suitable hospital |
 | POST | `/trips/{id}/approve` | control_room | pending → active |
 | POST | `/trips/{id}/cancel` | control_room | releases all green signals |
-| POST | `/trips/{id}/location` | driver | `{"lat", "lng", "speed_mps"?}` every 2–3 s |
+| POST | `/trips/{id}/location` | driver | `{"lat", "lng", "speed_mps"?}` every 2–3 s. Reply has `on_route`: `false` = point is over 100 m from the route, so it is ignored for signals and ETA |
 | POST | `/trips/{id}/simulate?speed_mps=12&time_scale=5` | any | fake ambulance drives the route (offline demo) |
 
 ## Live updates: WebSocket `/ws`
@@ -63,6 +63,7 @@ Connect once; the server pushes JSON messages:
 ```
 
 Dashboard rule: show a junction green while its last `signal` message is `clearing`; back to normal on `released`.
+If several ambulances need the same junction, `released` is sent only when the last one no longer needs it.
 
 ## SUMO link (person 1 ↔ person 2)
 

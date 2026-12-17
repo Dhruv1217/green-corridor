@@ -8,7 +8,7 @@ DEMO_ROUTE to make the ambulance follow the streets on the map.
 """
 
 JUNCTIONS = [
-    {"id": "J1", "name": "Traffic Signal 1", "lat": 26.943823, "lng": 75.746950, "sumo_tls_id": "J1"},
+    {"id": "J1", "name": "Boring Chaura", "lat": 26.943823, "lng": 75.746950, "sumo_tls_id": "J1"},
     {"id": "J2", "name": "Traffic Signal 2", "lat": 26.940060, "lng": 75.777561, "sumo_tls_id": "J2"},
     {"id": "J3", "name": "Traffic Signal 3", "lat": 26.939102, "lng": 75.786208, "sumo_tls_id": "J3"},
     {"id": "J4", "name": "Traffic Signal 4", "lat": 26.919411, "lng": 75.797064, "sumo_tls_id": "J4"},

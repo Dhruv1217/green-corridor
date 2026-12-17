@@ -9,6 +9,7 @@ MAX_HOLD_SECONDS = float(os.getenv("MAX_HOLD_SECONDS", "90"))   # never hold gre
 PASS_MARGIN_M = float(os.getenv("PASS_MARGIN_M", "30"))         # metres past a junction = "passed"
 PASS_CONFIRM_READINGS = int(os.getenv("PASS_CONFIRM_READINGS", "2"))
 JUNCTION_MATCH_RADIUS_M = float(os.getenv("JUNCTION_MATCH_RADIUS_M", "40"))
+OFF_ROUTE_M = float(os.getenv("OFF_ROUTE_M", "100"))             # ignore GPS points further than this from the route
 DEFAULT_SPEED_MPS = float(os.getenv("DEFAULT_SPEED_MPS", "8.3"))  # ~30 km/h when GPS has no speed
 
 # Auth: "dev" trusts the X-Role header (for the hackathon); "firebase" verifies ID tokens
