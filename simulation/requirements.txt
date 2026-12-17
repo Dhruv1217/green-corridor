@@ -1,0 +1,11 @@
+# Simulation, map building and DQN training. Install into a virtual environment:
+#   python -m venv simulation/.venv
+#   simulation/.venv/Scripts/python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+#   simulation/.venv/Scripts/python -m pip install -r simulation/requirements.txt
+eclipse-sumo==1.29.0   # SUMO itself; skip if SUMO is already installed and SUMO_HOME is set
+traci==1.29.0
+sumolib==1.29.0
+osmium                 # only to build the map from a downloaded .osm.pbf file
+stable-baselines3>=2.3
+gymnasium>=1.0
+msvc-runtime           # Windows: newer Visual C++ runtime that PyTorch needs (see README)
